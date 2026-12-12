@@ -59,8 +59,11 @@ The bot's decision-making is divided into three core components:
 •Profiling: After the opponent has made more than 20 actions, the bot categorizes them from their action rates:
 
   •Calling Station (calls more than 20% of the time): no bluffing, since they rarely fold.
+  
   •Scared Player (folds more than 50% of the time): the bot raises more often and occasionally raises with a 40–50% hand (semi-bluff).
+  
   •Maniac (raises more than 40% of the time): the bot tightens both thresholds and occasionally just calls with a very strong hand (above 92%) to keep the opponent betting.
+  
 
 •Dynamic Adjustment: In the final ~50 rounds of a 1,001-round match (the opponent's action count is used as the round counter), the bot adjusts to the score. It plays tighter when ahead by more than 40 points to protect the lead, and looser when behind by more than 20 points to take more risk.
 
@@ -77,7 +80,7 @@ Running the Project
 1. Clone the repository:
 
 ```bash
-git clone github.com
+git clone https://github.com/yash7090/Quant-Poker-Bot.git
 cd Quant-Poker-Bot
 ```
 
