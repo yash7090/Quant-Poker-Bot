@@ -6,7 +6,7 @@ Project Overview
 
 This is a poker bot designed to operate in a game of incomplete information. The goal was to build an agent that makes decisions from probabilities and expected value rather than intuition. The bot computes its exact chance of winning each hand, compares it against thresholds derived from the game's payoffs, and adjusts to how its opponent plays, choosing an action (Fold, Call, Raise) in real time.
 
-Table of Contents
+TABLE OF CONTENTS
 
 •Features
 
@@ -16,7 +16,8 @@ Table of Contents
 
 •Code Structure
 
-Features
+
+FEATURES
 
 •Exact Probability Engine: Enumerates every possible opponent hand to calculate the exact win probability.
 
@@ -28,7 +29,8 @@ Features
 
 •Risk Management: Changes how tightly it plays in the final rounds depending on the score (protecting a lead or taking more risk when behind).
 
-Technical Methodology
+
+TECHNICAL METHODOLOGY
 
 The bot's decision-making is divided into three core components:
 
@@ -62,7 +64,7 @@ The bot's decision-making is divided into three core components:
 
 •Dynamic Adjustment: In the final ~50 rounds of a 1,001-round match (the opponent's action count is used as the round counter), the bot adjusts to the score. It plays tighter when ahead by more than 40 points to protect the lead, and looser when behind by more than 20 points to take more risk.
 
-Installation & Usage
+INSTALLATION & USAGE
 
 Prerequisites
 
@@ -93,14 +95,17 @@ Output:
 ```
 
 3. The script reads the game state from stdin (standard input) as a JSON object and writes the chosen action (FOLD, CALL or RAISE) to stdout (standard output) as a JSON object. If the input is missing or invalid, it folds.
+   
 
-Code Structure
+CODE STRUCTURE 
 
 The bot was built on the competition's player template, which handles input and output. The strategy is in decide_action.
 
 •player.py: Main script containing all logic:
   •parse_card, is_straight_3, hand_category: card parsing and hand ranking
+  
   •decide_action: probability calculation, thresholds, opponent profiling and end-game adjustments
+  
   •main: reads the game state and writes the action
 
 
