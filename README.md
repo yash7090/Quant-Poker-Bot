@@ -65,7 +65,7 @@ The bot's decision-making is divided into three core components:
   •Maniac (raises more than 40% of the time): the bot tightens both thresholds and occasionally just calls with a very strong hand (above 92%) to keep the opponent betting.
   
 
-•Dynamic Adjustment: In the final ~50 rounds of a 1,001-round match (the opponent's action count is used as the round counter), the bot adjusts to the score. It plays tighter when ahead by more than 40 points to protect the lead, and looser when behind by more than 20 points to take more risk.
+•Dynamic Adjustment: The bot assumes a match of about 1,000 rounds and treats the point where the opponent has made more than 950 actions as the final stretch. There it adjusts to the score: it plays tighter when ahead by more than 40 points to protect the lead, and looser when behind by more than 20 points to take more risk.
 
 INSTALLATION & USAGE
 
