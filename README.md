@@ -105,6 +105,7 @@ CODE STRUCTURE
 The bot was built on the competition's player template, which handles input and output. The strategy is in decide_action.
 
 •player.py: Main script containing all logic:
+
   •parse_card, is_straight_3, hand_category: card parsing and hand ranking
   
   •decide_action: probability calculation, thresholds, opponent profiling and end-game adjustments
