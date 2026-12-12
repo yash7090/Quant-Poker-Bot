@@ -1,10 +1,10 @@
 The Poker Bot
 
-A quantitative poker agent that employs advanced simulations and expected value analysis to play a three-card poker variant optimally.
+A quantitative poker agent that uses exact probability calculation and expected value analysis to play a three-card poker variant.
 
 Project Overview
 
-This project is a poker bot designed to operate in a game of incomplete information. The primary goal was to create an agent that makes mathematically optimal decisions by relying on statistical models and game theory principles rather than human intuition. The solution is built around a stochastic probability engine and an expected value framework to determine optimal actions (Fold, Call, Raise) in real time.
+This is a poker bot designed to operate in a game of incomplete information. The goal was to build an agent that makes decisions from probabilities and expected value rather than intuition. The bot computes its exact chance of winning each hand, compares it against thresholds derived from the game's payoffs, and adjusts to how its opponent plays, choosing an action (Fold, Call, Raise) in real time.
 
 Table of Contents
 
@@ -18,33 +18,49 @@ Table of Contents
 
 Features
 
-•Stochastic Probability Engine: Uses Monte Carlo simulations to calculate precise win probabilities for all possible opponent hands.
+•Exact Probability Engine: Enumerates every possible opponent hand to calculate the exact win probability.
 
-•Expected Value (EV) Analysis: All in-game actions are determined by EV-based decision thresholds derived from the game's payoff matrix.
+•Expected Value (EV) Analysis: The call and raise thresholds are derived from the game's payoff table.
 
-•Robust Logic: Implements precise tie-breaker rules for various poker hands, handling complex edge cases like low straights (A-2-3) vs. high straights (Q-K-A).
+•Complete Hand Evaluation: Ranks all three-card hands and handles tie-breakers, including edge cases like the low straight (A-2-3) against higher straights.
 
-•Risk Management: Features dynamic strategy adjustments in end-game scenarios (e.g., protecting a lead or maximizing variance when trailing).
+•Opponent Profiling: Adjusts strategy based on the opponent's observed fold, call and raise rates.
+
+•Risk Management: Changes how tightly it plays in the final rounds depending on the score (protecting a lead or taking more risk when behind).
 
 Technical Methodology
-The bot's intelligence is divided into three core components:
-1. The Quant Engine (Probability & Simulation)
 
-•Problem: Poker is a game of incomplete information; opponent cards are unknown.
+The bot's decision-making is divided into three core components:
 
-•Solution: A Monte Carlo simulation is used to generate every possible unknown card combination (using itertools.combinations) and simulate game outcomes to determine a raw P(win) (win probability).
+1. The Quant Engine (Probability Calculation)
+
+•Problem: Poker is a game of incomplete information; the opponent's cards are unknown.
+
+•Solution: The bot knows its two hole cards and the table card, leaving 49 unknown cards. It generates every possible opponent hand, all C(49, 2) = 1,176 of them, using itertools.combinations, and compares each against its own hand. Hands are ranked as straight flush > three of a kind > straight > flush > pair > high card, with tie-breakers within each category. A tie counts as half a win.
+
+•Why enumeration: The space of opponent hands is small enough to check completely, so the win probability is exact rather than a sampled estimate. With more unknown cards or more opponents, random sampling (Monte Carlo) would be needed instead.
 
 2. The Economist (Expected Value & Thresholds)
 
-•Core Concept: The bot plays based on Expected Value (EV), not "feelings".
+•Core Concept: The bot plays based on Expected Value (EV), not feelings.
 
-•Decision Rule: By solving the EV equation, the bot automatically calls when it has greater than a 25% chance of winning, as this is mathematically "less expensive" than paying the guaranteed -1 point fold penalty in the long run. Raising is only done when P(win) > 60% to ensure statistical dominance and manage variance.
+•Model: The opponent is assumed to stay in the hand. A showdown after calling wins or loses 2 points, a showdown after raising wins or loses 3 points, and folding loses 1 point.
+
+•Call vs. Fold: EV(Call) = 2p - 2(1 - p) = 4p - 2, and EV(Fold) = -1. Calling is better when 4p - 2 > -1, that is, when the win probability p is above 25%. The bot calls above 26%, a small safety margin.
+
+•Raise vs. Call: EV(Raise) = 3p - 3(1 - p) = 6p - 3. Raising beats calling when 6p - 3 > 4p - 2, that is, when p is above 50%. Raising at close to 50% is close to a coin flip with higher stakes, so the bot adds a 10% safety margin and raises only above 60%.
+
+•Randomization: A small random offset (±0.01) is added to the thresholds so the bot's play is harder to predict.
 
 3. The Strategist (Opponent Profiling & Risk Management)
 
-•Profiling: Opponents are categorized based on observed biases (e.g., "Calling Station," "Scared Player").
+•Profiling: After the opponent has made more than 20 actions, the bot categorizes them from their action rates:
 
-•Dynamic Adjustment: The strategy dynamically shifts based on real-time game state and time constraints, such as tightening thresholds when in a significant lead to reduce risk.
+  •Calling Station (calls more than 20% of the time): no bluffing, since they rarely fold.
+  •Scared Player (folds more than 50% of the time): the bot raises more often and occasionally raises with a 40–50% hand (semi-bluff).
+  •Maniac (raises more than 40% of the time): the bot tightens both thresholds and occasionally just calls with a very strong hand (above 92%) to keep the opponent betting.
+
+•Dynamic Adjustment: In the final ~50 rounds of a 1,001-round match (the opponent's action count is used as the round counter), the bot adjusts to the score. It plays tighter when ahead by more than 40 points to protect the lead, and looser when behind by more than 20 points to take more risk.
 
 Installation & Usage
 
@@ -52,29 +68,40 @@ Prerequisites
 
 •Python 3.x
 
-•Required libraries: json, sys, itertools, random.
+•Standard library only: json, sys, itertools, random
 
 Running the Project
 
 1. Clone the repository:
 
-bash
-
+```bash
 git clone github.com
-
 cd Quant-Poker-Bot
+```
 
-2. Run the main script:
+2. Run the main script with a game state:
 
-bash
+Example:
 
-python poker_bot.py
+```bash
+echo '{"your_hole": ["AS", "KD"], "table_card": "7H", "opponent_stats": {"fold": 3, "call": 5, "raise": 2}, "your_points": 10, "opponent_points": 4}' | python3 player.py
+```
 
-3. The script reads game state from stdin (standard input) as a JSON object and writes the chosen action (FOLD, CALL, or RAISE) to stdout (standard output) as a JSON object.
+Output:
+```bash
+{"action": "RAISE"}
+```
+
+3. The script reads the game state from stdin (standard input) as a JSON object and writes the chosen action (FOLD, CALL or RAISE) to stdout (standard output) as a JSON object. If the input is missing or invalid, it folds.
 
 Code Structure
 
-•poker_bot.py: Main script containing all logic and functions including decide_action.
+The bot was built on the competition's player template, which handles input and output. The strategy is in decide_action.
+
+•player.py: Main script containing all logic:
+  •parse_card, is_straight_3, hand_category: card parsing and hand ranking
+  •decide_action: probability calculation, thresholds, opponent profiling and end-game adjustments
+  •main: reads the game state and writes the action
 
 
 
